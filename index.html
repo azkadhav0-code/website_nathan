@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> NATXAVIER PORTFOLIO SYSTEM | ENTERPRISE FRONTEND EDITION</title>
+    <style>
+        /* ==================== CSS VARIABLES & RESET ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563EB;
+            --primary-hover: #1d4ed8;
+            --bg: #0B1220;
+            --surface: #111827;
+            --surface-alt: #0F172A;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --success: #16A34A;
+            --warning: #F59E0B;
+            --danger: #DC2626;
+            --border: #1F2937;
+            --sidebar-width: 260px;
+            --header-height: 60px;
+            --radius: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.5;
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.light-theme {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-alt: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border: #e2e8f0;
+        }
+
+        body.anim-disabled *,
+        body.anim-disabled *::before,
+        body.anim-disabled *::after {
+            transition: none !important;
+            animation: none !important;
+        }
+
+        /* ==================== SPLASH SCREEN ==================== */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+            will-change: opacity;
+        }
+
+        .splash-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .splash-content {
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .splash-title {
+            font-size: clamp(1.8rem, 5vw, 2.2rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            text-shadow: 0 0 15px rgba(37,99,235,0.3);
+            word-break: break-word;
+        }
+
+        .splash-version {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .boot-log {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin: 1.5rem 0;
+            height: 140px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.85rem;
+            text-align: left;
+            color: var(--text-secondary);
+            word-break: break-word;
+        }
+
+        .boot-log div {
+            margin-bottom: 0.3rem;
+            animation: logEntry 0.2s ease;
+        }
+
+        @keyframes logEntry {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: var(--surface);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s linear;
+        }
+
+        /* ==================== REGISTER SCREEN ==================== */
+        .register-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.3s ease;
+        }
+
+        .register-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .register-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        .register-card h2 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-size: 1.8rem;
+            word-break: break-word;
+        }
+
+        .register-card p {
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .register-card input {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+
+        .register-card input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: var(--radius);
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            background: transparent;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* ==================== MAIN APP CONTAINER ==================== */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        .app-container.hidden {
+            display: none;
+        }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .logo-text {
+            font-weight: 600;
+            font-size: 1rem;
+            line-height: 1.2;
+        }
+        .logo-text small {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 1.5rem 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-item .icon {
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: var(--surface-alt);
+            color: var(--text-primary);
+            border-left-color: var(--primary);
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .contact-btn {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.75rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .contact-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--success);
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+
+        /* ==================== MAIN CONTENT ==================== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg);
+        }
+
+        .top-bar {
+            height: var(--header-height);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+        }
+
+        .breadcrumb {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .version-tag {
+            background: var(--surface-alt);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .user-name {
+            font-weight: 500;
+        }
+
+        /* ADMIN badge: tebal saja tanpa hiasan */
+        .admin-badge {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-left: 8px;
+            font-size: 0.95rem;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            scroll-behavior: smooth;
+            overflow-x: hidden; /* Cegah scroll horizontal */
+        }
+
+        /* ==================== PAGES ==================== */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==================== DASHBOARD ==================== */
+        .hero-section {
+            margin-bottom: 2rem;
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            word-break: break-word;
+        }
+
+        .highlight {
+            color: var(--primary);
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            min-height: 3rem;
+            word-break: break-word;
+        }
+
+        .typing-effect::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .hero-desc {
+            max-width: 700px;
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            word-break: break-word;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface);
+            border-color: var(--text-secondary);
+        }
+
+        .greeting-message {
+            background: linear-gradient(145deg, var(--surface-alt), var(--surface));
+            border-radius: var(--radius);
+            padding: 1.2rem 1.8rem;
+            margin: 1.5rem 0 2rem 0;
+            border-left: 6px solid var(--primary);
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.2rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+
+        .stat-card h3 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            word-break: break-word;
+        }
+
+        /* Tip instruksi */
+        .tip-card {
+            background: var(--surface-alt);
+            border-left: 4px solid var(--primary);
+            border-radius: var(--radius);
+            padding: 1rem 1.5rem;
+            margin: 2rem 0 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tip-icon {
+            font-size: 2rem;
+        }
+
+        .tip-text {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .tip-text strong {
+            color: var(--primary);
+        }
+
+        /* ==================== INFO WEBSITE (DIPERBAIKI) ==================== */
+        .website-info-section {
+            margin-top: 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+
+        .website-info-section h3 {
+            margin-bottom: 1.2rem;
+            color: var(--text-secondary);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+            word-break: break-word;
+        }
+
+        .website-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .website-info-grid .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            padding: 0.8rem;
+            background: var(--surface-alt);
+            border-radius: var(--radius);
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .website-info-grid .info-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .website-info-grid .info-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .website-info-grid .info-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        /* Responsive khusus HP */
+        @media (max-width: 480px) {
+            .website-info-grid {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+            
+            .website-info-section {
+                padding: 1rem;
+            }
+            
+            .website-info-section h3 {
+                font-size: 1.1rem;
+            }
+            
+            .website-info-grid .info-item {
+                padding: 0.6rem;
+            }
+            
+            .website-info-grid .info-label {
+                font-size: 0.65rem;
+            }
+            
+            .website-info-grid .info-value {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* ==================== PROFILE ==================== */
+        .profile-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .profile-details h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.25rem;
+            word-break: break-word;
+        }
+
+        .role {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            word-break: break-word;
+        }
+
+        .profile-body {
+            padding: 2rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .info-item label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item span {
+            font-size: 1.1rem;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        .bio-section h3 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            word-break: break-word;
+        }
+
+        .bio-section p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        /* ==================== SKILLS ==================== */
+        .skills-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .skill-category h3 {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 1.2rem;
+            word-break: break-word;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .tag {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            word-break: break-word;
+        }
+
+        .tag:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* ==================== PROJECTS ==================== */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .project-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.8rem;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .project-icon {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .project-card h3 {
+            margin-bottom: 0.75rem;
+            font-size: 1.3rem;
+            word-break: break-word;
+        }
+
+        .project-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 1rem;
+            font-size: 0.85rem;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            text-align: center;
+            align-self: flex-start;
+        }
+
+        .btn-sm:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ==================== ANALYTICS ==================== */
+        .analytics-panel {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .metric {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.8rem;
+            min-width: 160px;
+            flex: 1 1 auto;
+        }
+
+        .metric .label {
+            display: block;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .metric .value {
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* ==================== LOGS ==================== */
+        .log-terminal {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9rem;
+            word-break: break-word;
+        }
+
+        .log-terminal div {
+            margin-bottom: 0.3rem;
+            color: var(--text-secondary);
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 0.3rem;
+        }
+
+        /* ==================== SETTINGS ==================== */
+        .settings-panel {
+            max-width: 600px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-item label {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .toggle-btn {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 0.4rem 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .toggle-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        /* ==================== SYSTEM INFO (DINAMIS) ==================== */
+        .sysinfo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .sysinfo-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .sysinfo-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .sysinfo-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+            word-break: break-word;
+        }
+
+        .sysinfo-card h3 span {
+            font-size: 1.4rem;
+        }
+
+        .sysinfo-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            padding: 0.3rem 0;
+            border-bottom: 1px dashed var(--border);
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        .sysinfo-row:last-child {
+            border-bottom: none;
+        }
+
+        .sysinfo-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .sysinfo-value {
+            font-weight: 500;
+            color: var(--primary);
+            word-break: break-word;
+            text-align: right;
+        }
+
+        .online-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: rgba(22, 163, 74, 0.2);
+            color: var(--success);
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            border: 1px solid var(--success);
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* ==================== FORM PESAN ==================== */
+        .messages-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .message-input-area {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            font-size: 1rem;
+            min-width: 200px;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .messages-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        .message-item {
+            background: var(--surface-alt);
+            border-radius: var(--radius);
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--primary);
+            word-break: break-word;
+        }
+
+        .message-item small {
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+        }
+
+        /* ==================== 404 PAGE ==================== */
+        #page-404 {
+            text-align: center;
+            padding: 4rem 0;
+        }
+
+        #page-404 h1 {
+            font-size: 5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        #page-404 p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+            word-break: break-word;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                z-index: 100;
+                height: 100%;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+                font-size: 1.5rem;
+                cursor: pointer;
+                margin-right: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-content">
+            <h1 class="splash-title">NATXAVIER PORTFOLIO SYSTEM</h1>
+            <div class="splash-version">v1.0.0</div>
+            <div class="boot-log" id="boot-log"></div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REGISTER SCREEN -->
+    <div id="register-screen" class="register-screen hidden">
+        <div class="register-card">
+            <h2>📋 Registrasi</h2>
+            <p>Masukkan nama Anda untuk memulai</p>
+            <input type="text" id="register-name" placeholder="Nama lengkap" autocomplete="off">
+            <button id="register-submit" class="btn btn-primary">Masuk kedalam website</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container" class="app-container hidden">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">NRO</span>
+                    <div class="logo-text">
+                        NATHAN SYS <small>WEBSITE</small>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a class="nav-item active" data-page="dashboard"><span class="icon">📊</span> Dashboard</a></li>
+                    <li><a class="nav-item" data-page="profile"><span class="icon">👤</span> Profile</a></li>
+                    <li><a class="nav-item" data-page="skills"><span class="icon">⚡</span> Skills</a></li>
+                    <li><a class="nav-item" data-page="projects"><span class="icon">🚀</span> Hobi</a></li>
+                    <li><a class="nav-item" data-page="analytics"><span class="icon">📈</span> Analytics</a></li>
+                    <li><a class="nav-item" data-page="logs"><span class="icon">📝</span> Logs</a></li>
+                    <li><a class="nav-item" data-page="settings"><span class="icon">⚙️</span> Settings</a></li>
+                    <li><a class="nav-item" data-page="systeminfo"><span class="icon">ℹ️</span> System Info</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="contact-btn" id="contact-btn">
+                    <span>📞 Developer Contact</span>
+                </div>
+                <div class="system-status">
+                    <span class="status-dot"></span> Online
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div style="display: flex; align-items: center;">
+                    <span class="menu-toggle" id="menu-toggle">☰</span>
+                    <span class="breadcrumb" id="breadcrumb">Dashboard</span>
+                </div>
+                <div class="user-info">
+                    <span class="version-tag">v2.0.0</span>
+                    <span class="user-name">NATHAN</span>
+                    <!-- ADMIN badge tebal -->
+                    <span class="admin-badge">OWNER</span>
+                </div>
+            </header>
+
+            <div id="content-area" class="content-area">
+                <!-- PAGE: DASHBOARD -->
+                <section id="page-dashboard" class="page active">
+                    <div class="hero-section">
+                        <h1 class="hero-title">Hello, I'm <span class="highlight">Nathan</span></h1>
+                        <h2 class="hero-subtitle typing-effect" id="typing-text"></h2>
+                        <p class="hero-desc">
+                            pelajar berumur 11 tahun.
+                            6 Oktober 2014 adalah tanggal lahir ku
+                        </p>
+                        <div class="hero-actions">
+                            <button class="btn btn-primary" data-page="projects">lihat pribadi ku</button>
+                            <button class="btn btn-secondary" id="hero-contact">Contact Me</button>
+                            <button class="btn btn-secondary" data-page="systeminfo">System Info</button>
+                        </div>
+                    </div>
+                    
+                    <div id="greeting-message" class="greeting-message"></div>
+
+                    <div class="tip-card">
+                        <span class="tip-icon">👉</span>
+                        <div class="tip-text">
+                            <strong>Jelajahi semua fitur!</strong> Gunakan menu sidebar di sebelah kiri untuk melihat Profile, Skills, Projects, Analytics, dan lainnya. Jangan lupa kunjungi <strong>System Info</strong> untuk melihat informasi detail sistem dan mengirim pesan.
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>11</h3>
+                            <p>Umur (Tahun)</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>100%</h3>
+                            <p>Client Satisfaction</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>24/7</h3>
+                            <p>System Availability</p>
+                        </div>
+                    </div>
+
+                    <!-- INFO WEBSITE (TELAH DIPERBAIKI) -->
+                    <div class="website-info-section">
+                        <h3><span>🌐</span> Website Information</h3>
+                        <div class="website-info-grid">
+                            <div class="info-item"><span class="info-label">NAMA WEBSITE</span><span class="info-value">NATXAVIER PORTFOLIO SYSTEM</span></div>
+                            <div class="info-item"><span class="info-label">VERSI</span><span class="info-value">v1.0.0</span></div>
+                            <div class="info-item"><span class="info-label">DEVELOPER</span><span class="info-value">Nathanael river onward</span></div>
+                            <div class="info-item"><span class="info-label">TEKNOLOGI</span><span class="info-value">HTML5, CSS3, JavaScript ES6</span></div>
+                            <div class="info-item"><span class="info-label">DIBUAT</span><span class="info-value">5 maret 2026</span></div>
+                            <div class="info-item"><span class="info-label">TUJUAN</span><span class="info-value">Portfolio & Eksperimen Frontend</span></div>
+                            <div class="info-item"><span class="info-label">KONTAK</span><span class="info-value">+62 881-0102-29387</span></div>
+                            <div class="info-item"><span class="info-label">LISENSI</span><span class="info-value">PELAJAR</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE: PROFILE -->
+                <section id="page-profile" class="page">
+                    <div class="profile-card">
+                        <div class="profile-header">
+                            <div class="avatar">AD</div>
+                            <div class="profile-details">
+                                <h2>Nathanael river onward</h2>
+                                <p class="role">BILLIARD PROFESIONAL</p>
+                            </div>
+                        </div>
+                        <div class="profile-body">
+                            <div class="info-grid">
+                                <div class="info-item"><label>Date of Birth</label><span>6 Oktober 2014</span></div>
+                                <div class="info-item"><label>Age</label><span>11 Years</span></div>
+                                <div class="info-item"><label>Location</label><span>Jakarta Utara</span></div>
+                                <div class="info-item"><label>School</label><span>SDN Lagoa 01 Pagi (Class 4)</span></div>
+                            </div>
+                            <div class="bio-section">
+                                <h3>Professional Bio</h3>
+                                <p>Nathanael river onward adalah pelajar yang belajar billiard dia belajar billiard bersama ayah nya</p>
+                                <p>mungkin gua agak batu tapi seru ga baperan dan caper gw punya temen yang ga baperan dan dia best friend gw selama 4 tahun ini rapa dan aldebaran dia bukan temen gw yang biasa dia selalu nolongin gw setiap gw butuh dia dan gw kesusahan dan gw punya keluarga yang sangat saling membutuhkan mama gw yang galak kakak gw yang mayan royal lah ya dan papa gw papa gw yang paling gw sayang selama gw hidup kalo dia keluar gw diajak nah hobi gw itu dari dia gw awal maen billiard dari dia gw peran suka seseorang yang pernah gw suka pas kelas 3 gw masi ngemis' buat di cintain balik kelas 4 pun begitu gw mulai suka seseorang tapi dia juga suka gw tapi ga lama dia minta putus dan lagi dia suka duluan ke gw dan lumayan lama dan akhirnya putus juga sekalian</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE: SKILLS -->
+                <section id="page-skills" class="page">
+                    <h2>Technical Arsenal</h2>
+                    <div class="skills-container">
+                        <div class="skill-category"><h3>Core Languages</h3><div class="skill-tags"><span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript (ES6+)</span></div></div>
+                        <div class="skill-category"><h3>Architecture</h3><div class="skill-tags"><span class="tag">Modular JS</span><span class="tag">SPA Routing</span><span class="tag">LocalStorage DB</span></div></div>
+                        <div class="skill-category"><h3>Design</h3><div class="skill-tags"><span class="tag">Grid Layout</span><span class="tag">Flexbox</span><span class="tag">Responsive UI</span></div></div>
+                    </div>
+                </section>
+
+                <!-- PAGE: PROJECTS -->
+                <section id="page-projects" class="page">
+                    <h2>System Modules & External Projects</h2>
+                    <div class="projects-grid">
+                        <div class="project-card"><div class="project-icon">💻</div><h3>Enterprise Portfolio</h3><p>High-performance frontend system built with vanilla JS.</p><button class="btn btn-sm download-btn" data-project="Portfolio">Download Source</button></div>
+                        <div class="project-card"><div class="project-icon">📊</div><h3>Analytics Tracker</h3><p>Client-side analytics using LocalStorage API.</p><button class="btn btn-sm download-btn" data-project="Analytics">Download Source</button></div>
+                        <div class="project-card"><div class="project-icon">🎨</div><h3>UI Design System</h3><p>Reusable CSS components and variables.</p><button class="btn btn-sm download-btn" data-project="UI Kit">Download Source</button></div>
+                        
+                        <div class="project-card">
+                            <div class="project-icon">🏫</div>
+                            <h3>Kelas 4 Memories</h3>
+                            <p>Halaman kosong memories kelas 4 belum di update ke dalam website.</p>
+                            <a href="link website kelas 4 kosong ( failed link )" target="_blank" rel="noopener noreferrer" class="btn btn-sm">persiapan proyek...</a>
+                        </div>
+                        <div class="project-card">
+                            <div class="project-icon">🚧</div>
+                            <h3>Proyek pribadi #1</h3>
+                            <p>Tautan menuju area pengembangan atau eksperimen pribadi. ( websire ini adalah proyek 1 ).</p>
+                            <a href="https://ppjv9696h5.youware.app" target="_blank" rel="noopener noreferrer" class="btn btn-sm">persiapan proyek...</a>
+                        </div>
+                        <div class="project-card">
+                            <div class="project-icon">🚧</div>
+                            <h3>Proyek kelas #2</h3>
+                            <p>Tautan menuju area pengembangan atau eksperimen pribadi. (Konten dalam persiapan).</p>
+                            <a href="link website kelas 4 kosong ( failed link )" target="_blank" rel="noopener noreferrer" class="btn btn-sm">persiapan proyek...</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE: ANALYTICS -->
+                <section id="page-analytics" class="page">
+                    <h2>System Analytics</h2>
+                    <div class="analytics-panel">
+                        <div class="metric"><span class="label">Total Visits</span><span class="value" id="metric-visits">0</span></div>
+                        <div class="metric"><span class="label">Total Downloads</span><span class="value" id="metric-downloads">0</span></div>
+                        <div class="metric"><span class="label">System Uptime</span><span class="value">99.9%</span></div>
+                    </div>
+                </section>
+
+                <!-- PAGE: LOGS -->
+                <section id="page-logs" class="page">
+                    <h2>Activity Logs</h2>
+                    <div class="log-terminal" id="log-terminal"></div>
+                </section>
+
+                <!-- PAGE: SETTINGS -->
+                <section id="page-settings" class="page">
+                    <h2>System Settings</h2>
+                    <div class="settings-panel">
+                        <div class="setting-item"><label>Theme Mode</label><button class="toggle-btn" id="theme-toggle">Dark Mode</button></div>
+                        <div class="setting-item"><label>Animations</label><button class="toggle-btn" id="anim-toggle">Enabled</button></div>
+                        <div class="setting-item"><label>Data Management</label><button class="btn-danger" id="reset-data">Reset All Data</button></div>
+                    </div>
+                </section>
+
+                <!-- PAGE: SYSTEM INFO (DINAMIS + FORM PESAN) -->
+                <section id="page-systeminfo" class="page">
+                    <h2 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                        <span>🖥️ System Information</span>
+                        <span class="online-badge"><span class="online-dot"></span> Online</span>
+                    </h2>
+                    <div class="sysinfo-grid" id="sysinfo-grid">
+                        <!-- Akan diisi JavaScript -->
+                    </div>
+
+                    <!-- FORM PESAN (tidak ada teks default) -->
+                    <div class="messages-container">
+                        <h3 style="margin-bottom: 1rem;">📨 System Messages</h3>
+                        <div class="message-input-area">
+                            <input type="text" class="message-input" id="message-input" placeholder="Type a message...">
+                            <button class="btn btn-primary" id="send-message">Send</button>
+                        </div>
+                        <div class="messages-list" id="messages-list"></div>
+                    </div>
+                </section>
+
+                <!-- 404 PAGE -->
+                <section id="page-404" class="page">
+                    <h1>halaman kosong.</h1>
+                    <p>Module not found.</p>
+                    <button class="btn btn-primary" data-page="dashboard">Return Home</button>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // Data & state
+            let visits = parseInt(localStorage.getItem('visits') || '0');
+            visits++;
+            localStorage.setItem('visits', visits);
+
+            let downloads = JSON.parse(localStorage.getItem('downloads') || '{}');
+            let logs = JSON.parse(localStorage.getItem('logs') || '[]');
+            let messages = JSON.parse(localStorage.getItem('messages') || '[]');
+
+            // Tidak menambahkan pesan default apa pun
+
+            function addLog(message) {
+                const entry = `[${new Date().toLocaleTimeString()}] ${message}`;
+                logs.push(entry);
+                if (logs.length > 50) logs.shift();
+                localStorage.setItem('logs', JSON.stringify(logs));
+                renderLogs();
+            }
+
+            function renderLogs() {
+                const terminal = document.getElementById('log-terminal');
+                if (!terminal) return;
+                terminal.innerHTML = logs.map(l => `<div>${l}</div>`).join('');
+            }
+
+            function renderMessages() {
+                const list = document.getElementById('messages-list');
+                if (!list) return;
+                list.innerHTML = messages.map(m => `<div class="message-item"><strong>${m.sender || 'User'}:</strong> ${m.text} <small>${m.time}</small></div>`).join('');
+            }
+
+            function updateAnalytics() {
+                const visitsEl = document.getElementById('metric-visits');
+                if (visitsEl) visitsEl.textContent = visits;
+                const downloadsEl = document.getElementById('metric-downloads');
+                if (downloadsEl) {
+                    const totalDownloads = Object.values(downloads).reduce((a, b) => a + b, 0);
+                    downloadsEl.textContent = totalDownloads;
+                }
+            }
+
+            function updateGreeting() {
+                const name = localStorage.getItem('userName');
+                const greetingEl = document.getElementById('greeting-message');
+                if (greetingEl && name) {
+                    greetingEl.textContent = `Hallo ${name}, terimakasih sudah masuk ke website gua dan selamat membaca portfolio Nathan`;
+                } else if (greetingEl) {
+                    greetingEl.textContent = '';
+                }
+            }
+
+            // ==================== SYSTEM INFO DINAMIS ====================
+            function getBrowserInfo() {
+                const ua = navigator.userAgent;
+                let browser = "Unknown";
+                let os = "Unknown";
+
+                if (ua.indexOf("Firefox") > -1) browser = "Mozilla Firefox";
+                else if (ua.indexOf("SamsungBrowser") > -1) browser = "Samsung Internet";
+                else if (ua.indexOf("Opera") > -1 || ua.indexOf("OPR") > -1) browser = "Opera";
+                else if (ua.indexOf("Trident") > -1) browser = "Internet Explorer";
+                else if (ua.indexOf("Edge") > -1) browser = "Microsoft Edge";
+                else if (ua.indexOf("Chrome") > -1) browser = "Google Chrome";
+                else if (ua.indexOf("Safari") > -1) browser = "Apple Safari";
+
+                if (ua.indexOf("Windows") > -1) os = "Windows";
+                else if (ua.indexOf("Mac") > -1) os = "macOS";
+                else if (ua.indexOf("Linux") > -1) os = "Linux";
+                else if (ua.indexOf("Android") > -1) os = "Android";
+                else if (ua.indexOf("iOS") > -1 || ua.indexOf("iPhone") > -1 || ua.indexOf("iPad") > -1) os = "iOS";
+
+                return { browser, os };
+            }
+
+            function getMemoryInfo() {
+                if (navigator.deviceMemory) {
+                    return navigator.deviceMemory + " GB";
+                }
+                return "Tidak tersedia";
+            }
+
+            function getNetworkInfo() {
+                const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                if (connection) {
+                    const type = connection.effectiveType || "unknown";
+                    const speed = connection.downlink ? connection.downlink + " Mbps" : "?";
+                    return `${type} (${speed})`;
+                }
+                return "Informasi tidak tersedia";
+            }
+
+            function renderSystemInfo() {
+                const grid = document.getElementById('sysinfo-grid');
+                if (!grid) return;
+
+                const browser = getBrowserInfo();
+                const memory = getMemoryInfo();
+                const network = getNetworkInfo();
+                const userName = localStorage.getItem('userName') || 'Belum login';
+                const totalDownloads = Object.values(downloads).reduce((a, b) => a + b, 0);
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString();
+                const dateStr = now.toLocaleDateString();
+
+                const html = `
+                    <div class="sysinfo-card">
+                        <h3><span>🕒</span> Waktu Sistem</h3>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Tanggal</span><span class="sysinfo-value">${dateStr}</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Waktu</span><span class="sysinfo-value">${timeStr}</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Zona Waktu</span><span class="sysinfo-value">${Intl.DateTimeFormat().resolvedOptions().timeZone}</span></div>
+                    </div>
+                    <div class="sysinfo-card">
+                        <h3><span>🌐</span> Browser & OS</h3>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Browser</span><span class="sysinfo-value">${browser.browser}</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">OS</span><span class="sysinfo-value">${browser.os}</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">User Agent</span><span class="sysinfo-value" style="font-size:0.8rem;">${navigator.userAgent.substring(0,50)}...</span></div>
+                    </div>
+                    <div class="sysinfo-card">
+                        <h3><span>📊</span> Statistik Pengguna</h3>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Nama</span><span class="sysinfo-value">${userName}</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Total Kunjungan</span><span class="sysinfo-value">${visits}</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Total Download</span><span class="sysinfo-value">${totalDownloads}</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Pesan Tersimpan</span><span class="sysinfo-value">${messages.length}</span></div>
+                    </div>
+                    <div class="sysinfo-card">
+                        <h3><span>⚙️</span> Performa</h3>
+                        <div class="sysinfo-row"><span class="sysinfo-label">RAM</span><span class="sysinfo-value">${memory}</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Koneksi</span><span class="sysinfo-value">${network}</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Processor</span><span class="sysinfo-value">${navigator.hardwareConcurrency || '?'} core</span></div>
+                    </div>
+                    <div class="sysinfo-card">
+                        <h3><span>💾</span> Storage</h3>
+                        <div class="sysinfo-row"><span class="sysinfo-label">LocalStorage</span><span class="sysinfo-value">${JSON.stringify(localStorage).length} bytes</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Jumlah Item</span><span class="sysinfo-value">${localStorage.length}</span></div>
+                    </div>
+                    <div class="sysinfo-card">
+                        <h3><span>🔒</span> Keamanan</h3>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Koneksi</span><span class="sysinfo-value">${window.isSecureContext ? 'Aman (HTTPS)' : 'Tidak Aman (HTTP)'}</span></div>
+                        <div class="sysinfo-row"><span class="sysinfo-label">Cookies</span><span class="sysinfo-value">${navigator.cookieEnabled ? 'Diaktifkan' : 'Dinonaktifkan'}</span></div>
+                    </div>
+                `;
+
+                grid.innerHTML = html;
+            }
+
+            // Update system info setiap detik (untuk waktu real-time)
+            let sysInfoInterval;
+            function startSysInfoUpdate() {
+                if (sysInfoInterval) clearInterval(sysInfoInterval);
+                sysInfoInterval = setInterval(() => {
+                    if (window.location.hash === '#systeminfo' || document.getElementById('page-systeminfo').classList.contains('active')) {
+                        renderSystemInfo();
+                    }
+                }, 1000);
+            }
+
+            // ==================== SPLASH & REGISTER ====================
+            const splash = document.getElementById('splash-screen');
+            const bootLog = document.getElementById('boot-log');
+            const progressBar = document.getElementById('progress-bar');
+            const appContainer = document.getElementById('app-container');
+            const registerScreen = document.getElementById('register-screen');
+            const registerInput = document.getElementById('register-name');
+            const registerBtn = document.getElementById('register-submit');
+
+            const bootMessages = [
+                '[OK] Core modules initialized',
+                '[OK] Security layer active',
+                '[OK] UI engine ready',
+                '[OK] System online'
+            ];
+
+            let progress = 0;
+            const bootInterval = setInterval(() => {
+                if (progress < bootMessages.length) {
+                    const logEntry = document.createElement('div');
+                    logEntry.textContent = bootMessages[progress];
+                    bootLog.appendChild(logEntry);
+                    bootLog.scrollTop = bootLog.scrollHeight;
+                    progress++;
+                    progressBar.style.width = (progress / bootMessages.length) * 100 + '%';
+                } else {
+                    clearInterval(bootInterval);
+                    setTimeout(() => {
+                        splash.classList.add('fade-out');
+                        setTimeout(() => {
+                            splash.style.display = 'none';
+                            const userName = localStorage.getItem('userName');
+                            if (userName) {
+                                appContainer.classList.remove('hidden');
+                                initApp();
+                            } else {
+                                registerScreen.classList.remove('hidden');
+                            }
+                        }, 500);
+                    }, 200);
+                }
+            }, 400);
+
+            registerBtn.addEventListener('click', function() {
+                const name = registerInput.value.trim();
+                if (name === '') {
+                    alert('Nama tidak boleh kosong!');
+                    return;
+                }
+                localStorage.setItem('userName', name);
+                registerScreen.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                initApp();
+            });
+
+            registerInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    registerBtn.click();
+                }
+            });
+
+            function initApp() {
+                updateGreeting();
+                renderSystemInfo(); // render pertama
+                startSysInfoUpdate();
+
+                function showPage(pageId) {
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    const target = document.getElementById('page-' + pageId);
+                    if (target) {
+                        target.classList.add('active');
+                        document.getElementById('breadcrumb').textContent = pageId.charAt(0).toUpperCase() + pageId.slice(1);
+                        if (pageId === 'dashboard') updateGreeting();
+                        if (pageId === 'systeminfo') renderSystemInfo();
+                    } else {
+                        document.getElementById('page-404').classList.add('active');
+                        document.getElementById('breadcrumb').textContent = '404';
+                    }
+
+                    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                    const activeNav = Array.from(document.querySelectorAll('.nav-item')).find(item => item.dataset.page === pageId);
+                    if (activeNav) activeNav.classList.add('active');
+
+                    if (window.innerWidth <= 768) {
+                        document.getElementById('sidebar').classList.remove('open');
+                    }
+                }
+
+                window.addEventListener('hashchange', () => {
+                    const hash = window.location.hash.substring(1) || 'dashboard';
+                    showPage(hash);
+                });
+
+                if (!window.location.hash) {
+                    window.location.hash = 'dashboard';
+                } else {
+                    showPage(window.location.hash.substring(1));
+                }
+
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const page = item.dataset.page;
+                        window.location.hash = page;
+                    });
+                });
+
+                document.querySelectorAll('[data-page]').forEach(btn => {
+                    if (btn.classList.contains('nav-item')) return;
+                    btn.addEventListener('click', () => {
+                        const page = btn.dataset.page;
+                        if (page) window.location.hash = page;
+                    });
+                });
+
+                document.getElementById('hero-contact')?.addEventListener('click', () => {
+                    window.open('https://wa.me/62881010229387', '_blank');
+                    addLog('Contact button clicked (hero)');
+                });
+
+                document.getElementById('contact-btn').addEventListener('click', () => {
+                    window.open('https://wa.me/6285711667742', '_blank');
+                    addLog('Developer contact clicked');
+                });
+
+                document.querySelectorAll('.download-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const project = e.target.dataset.project;
+                        downloads[project] = (downloads[project] || 0) + 1;
+                        localStorage.setItem('downloads', JSON.stringify(downloads));
+                        addLog(`Downloaded: ${project}`);
+                        updateAnalytics();
+                    });
+                });
+
+                const sendBtn = document.getElementById('send-message');
+                const msgInput = document.getElementById('message-input');
+                if (sendBtn) {
+                    sendBtn.addEventListener('click', () => {
+                        const text = msgInput.value.trim();
+                        if (text) {
+                            messages.push({
+                                text: text,
+                                time: new Date().toLocaleString(),
+                                sender: 'User'
+                            });
+                            localStorage.setItem('messages', JSON.stringify(messages));
+                            renderMessages();
+                            msgInput.value = '';
+                            addLog('Message sent: ' + text.substring(0, 30) + (text.length > 30 ? '...' : ''));
+                        }
+                    });
+                }
+
+                const themeToggle = document.getElementById('theme-toggle');
+                const animToggle = document.getElementById('anim-toggle');
+                const resetBtn = document.getElementById('reset-data');
+
+                themeToggle.addEventListener('click', () => {
+                    document.body.classList.toggle('light-theme');
+                    const isLight = document.body.classList.contains('light-theme');
+                    themeToggle.textContent = isLight ? 'Light Mode' : 'Dark Mode';
+                    addLog(`Theme switched to ${isLight ? 'Light' : 'Dark'}`);
+                });
+
+                animToggle.addEventListener('click', () => {
+                    document.body.classList.toggle('anim-disabled');
+                    const disabled = document.body.classList.contains('anim-disabled');
+                    animToggle.textContent = disabled ? 'Disabled' : 'Enabled';
+                    addLog(`Animations ${disabled ? 'disabled' : 'enabled'}`);
+                });
+
+                resetBtn.addEventListener('click', () => {
+                    if (confirm('Reset semua data? Nama Anda juga akan dihapus.')) {
+                        localStorage.clear();
+                        location.reload();
+                    }
+                });
+
+                const typingEl = document.getElementById('typing-text');
+                if (typingEl) {
+                    const texts = ['Frontend Developer', 'System Architect', 'JavaScript Enthusiast'];
+                    let i = 0, j = 0, isDeleting = false;
+                    function type() {
+                        const current = texts[i];
+                        if (isDeleting) {
+                            typingEl.textContent = current.substring(0, j - 1);
+                            j--;
+                        } else {
+                            typingEl.textContent = current.substring(0, j + 1);
+                            j++;
+                        }
+
+                        if (!isDeleting && j === current.length) {
+                            isDeleting = true;
+                            setTimeout(type, 1500);
+                        } else if (isDeleting && j === 0) {
+                            isDeleting = false;
+                            i = (i + 1) % texts.length;
+                            setTimeout(type, 300);
+                        } else {
+                            setTimeout(type, isDeleting ? 50 : 100);
+                        }
+                    }
+                    type();
+                }
+
+                const menuToggle = document.getElementById('menu-toggle');
+                const sidebar = document.getElementById('sidebar');
+                if (menuToggle) {
+                    menuToggle.addEventListener('click', () => {
+                        sidebar.classList.toggle('open');
+                    });
+                }
+
+                document.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+                        if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                            sidebar.classList.remove('open');
+                        }
+                    }
+                });
+
+                renderLogs();
+                renderMessages();
+                updateAnalytics();
+                addLog('System initialized');
+            }
+        })();
+    </script>
+</body>
+</html>
